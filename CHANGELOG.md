@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — Account recovery
+- Same Kirra standard as KirraRescue 0.6.0: recovery codes, TOTP 2FA, Forgot password, SSO admin reset, console/reset-file/first-setup, lockout, audit. Docs/screenshots ACCOUNT-RECOVERY.md + HELP.md.
+
+
 ## 0.5.0 — Windows OEMBuilder portable + ISO source/export + Debloat/Customize submenus (Rasel)
 - **Theme selector** (header, persisted): Kirra Purple/Dark/Light/Midnight/Teal. Status colours fixed green/yellow/red/blue badges in every theme.
 - Windows OEMBuilder **portable zip**: tray + local service (127.0.0.1),

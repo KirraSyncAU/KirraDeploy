@@ -47,3 +47,11 @@ Architecture focus (Rasel, 30 Dec 2026): **64-bit only** for KirraRescue/KirraDe
 ![OEM Builder](docs/screenshots/16-oem-builder-iso-source.png)
 
 Full illustrated guide: [docs/HELP.md](docs/HELP.md)
+
+## Account recovery (forgot admin password)
+![Forgot password](docs/screenshots/27-login-forgot-password.png)
+Recovery codes at setup (shown once), TOTP 2FA + backup codes,
+KirraNAS admin SSO reset, console/SSH reset, one-use reset file on
+USB/share, first-setup only from console. No backdoor/default
+password. Guide: [docs/ACCOUNT-RECOVERY.md](docs/ACCOUNT-RECOVERY.md)
+· Help: [docs/HELP.md](docs/HELP.md)

@@ -12,6 +12,10 @@ import threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 try:
+    import account_recovery as _acct
+except Exception:
+    _acct = None
+try:
     import oem as _oem
 except Exception:
     _oem = None
@@ -24,7 +28,7 @@ try:
 except Exception:
     _src = None
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 PORT = 8773
 # Portable Windows zip: config/data beside the folder (portable.flag).
 # Installed Windows: ProgramData. KirraNAS/Linux: /srv/kirra-apps.
@@ -677,7 +681,7 @@ async function show(t,sec){cur=t;tabs();submenu(t);try{history.replaceState(null
    <a style="color:#22c55e" href="https://github.com/KirraSyncAU/KirraDeploy/issues">Report an issue</a></p>
    <p>Concept, founder and project management: <b>Rasel Mahmud</b>.<br>Developers: Ashi and Arizrah.<br>
    MIT · KirraSyncAU@gmail.com</p>
-   <h3>How-to guide (with screenshots)</h3><p><a style="color:#22c55e" href="https://github.com/KirraSyncAU/KirraDeploy/blob/main/docs/HELP.md">docs/HELP.md — every feature, step by step</a></p><p>${TABS.map(x=>`<button class=ghost onclick="show('${x}')">${TABLABEL[x]||x}</button>`).join(' ')}</p>
+   <h3>Account security — forgot password</h3><p>Recovery codes (setup, shown once), 2FA authenticator, KirraNAS admin SSO reset, console reset <code>python3 app.py --reset-admin USER</code>, one-use reset file USB/share, first-setup only from console. No backdoor/default password. Guide: docs/ACCOUNT-RECOVERY.md</p><h3>How-to guide (with screenshots)</h3><p><a style="color:#22c55e" href="https://github.com/KirraSyncAU/KirraDeploy/blob/main/docs/HELP.md">docs/HELP.md — every feature, step by step</a></p><p>${TABS.map(x=>`<button class=ghost onclick="show('${x}')">${TABLABEL[x]||x}</button>`).join(' ')}</p>
    <button class=ghost onclick="copySysInfo()">Copy system info (no secrets)</button>
    <p><small>Windows ISO is never bundled or redistributed — deploy only images you have rights to. OEM Builder makes your custom Windows ISO; KirraDeploy delivers it.</small></p></div>`}
   if(sec){const _e=document.getElementById(sec);if(_e)_e.scrollIntoView({block:'start'})}
@@ -685,9 +689,15 @@ async function show(t,sec){cur=t;tabs();submenu(t);try{history.replaceState(null
 }
 async function copySysInfo(){const d=await api('/api/health');await navigator.clipboard.writeText('KirraDeploy v'+d.version+' '+location.origin+' '+navigator.userAgent);alert('System info copied (no secrets)')}
 function login(m){m.innerHTML=`<div class=card><h2>KirraDeploy login</h2>
- <input id=u placeholder="Username"><input id=p type=password placeholder="Password">
- <button onclick="doLogin()">Login / create admin</button><p><small>First open creates the admin account. Installed from KirraNAS, SSO signs you in instead.</small></p></div>`}
-async function doLogin(){try{await api('/api/login','POST',{user:u.value,password:p.value});show('dashboard')}catch(e){alert(e.message)}}
+ <input id=u placeholder="Username"><input id=p type=password placeholder="Password"><input id=otp placeholder="2FA code (only if enabled)" inputmode=numeric>
+ <button onclick="doLogin()">Login / create admin</button><p><small>First open creates admin + 10 recovery codes shown ONCE - save them. No backdoor/default password. Installed from KirraNAS, SSO signs you in instead.</small></p>
+ <p><button class=ghost onclick="document.getElementById('forgot').style.display='block'">Forgot password?</button></p>
+ <div id=forgot style="display:none"><h3>Reset password</h3><p><small>Recovery/backup code, 2FA code, or one-use reset file token USB/share (console-created, 15 min). KirraNAS admin can reset via SSO. Nothing set up + no physical access = no reset, by design.</small></p>
+ <input id=fu placeholder="Username"><input id=fcode placeholder="Recovery / 2FA / reset token"><label><input type=checkbox id=ffile> Reset file on USB/share</label>
+ <input id=fnew type=password placeholder="New password (8+)"><input id=fnew2 type=password placeholder="Confirm">
+ <button onclick="forgotPw()">Reset password</button></div></div>`}
+async function forgotPw(){if(fnew.value!=fnew2.value)return alert('New passwords do not match');try{const d=await api('/api/forgot-password','POST',{user:fu.value,code:fcode.value,reset_file:ffile.checked,new_password:fnew.value});alert('Password reset - sign in'+(d.recovery_codes?'\\n\\nNEW recovery codes save once:\\n'+d.recovery_codes.join('\\n'):''));location.reload()}catch(e){alert(e.message)}}
+async function doLogin(){try{const d=await api('/api/login','POST',{user:u.value,password:p.value,otp:document.getElementById('otp')?otp.value:''});if(d.recovery_codes)alert('SAVE RECOVERY CODES NOW shown once:\\n\\n'+d.recovery_codes.join('\\n'));show('dashboard')}catch(e){alert(e.message)}}
 
 async function preDetect(){show('preinstall')}
 async function preName(){const r=await api('/api/preinstall','POST',{action:'naming',device:{manufacturer:pm.value,model:pmo.value,serial:ps.value},naming_format:pf.value,prefix:pp.value,manual_name:pmn.value});pname.textContent=r.computer_name;pagent.textContent=r.agent.message;pvalid.textContent=r.computer_name.length<=15?'✓ valid name ('+r.computer_name.length+'/15)':'⚠ too long';pvalid.style.color=r.computer_name.length<=15?'#2ee6a8':'#ff8080'}
@@ -912,20 +922,81 @@ class H(BaseHTTPRequestHandler):
                                    "size": human(n), "sha256": h.hexdigest(),
                                    "message": f"Uploaded {dest.name} — now Inspect it."})
         b = self.body_json()
-        if u.path == "/api/login":
-            cfg = load_cfg(); user = (b.get("user") or "").strip().lower(); pw = b.get("password") or ""
+        if u.path in ("/api/login", "/api/forgot-password", "/api/admin-reset-sso"):
+            cfg = load_cfg(); cfg.setdefault("users", {})
+            if u.path == "/api/admin-reset-sso":
+                tok = self.headers.get("X-Kirra-Token", "") or b.get("token", "")
+                if not (cfg.get("token_hash") and tok and hmac.compare_digest(
+                        hashlib.sha256(tok.encode()).hexdigest(), cfg["token_hash"])):
+                    journal("SSO admin reset refused", b.get("user", ""), "kirranas-admin")
+                    return self.send_json({"error": "Bad KirraNAS integration token"}, 403)
+                rec = cfg["users"].get((b.get("user") or "").strip().lower())
+                if not rec: return self.send_json({"error": "Unknown app user"}, 404)
+                temp = secrets.token_urlsafe(12)
+                rec["password"] = hash_pw(temp); rec["must_change"] = True
+                if _acct: _acct.record_success(rec)
+                save_cfg(cfg); SESSIONS.clear()
+                journal("Password reset by KirraNAS admin (SSO)", b.get("user", ""), "kirranas-admin")
+                return self.send_json({"ok": True, "temporary_password": temp,
+                                       "note": "Shown once to NAS admin; must change at login"})
+            if u.path == "/api/forgot-password":
+                user = (b.get("user") or "").strip().lower(); rec = cfg["users"].get(user)
+                if len(b.get("new_password") or "") < 8:
+                    return self.send_json({"error": "New password needs 8+ characters"}, 400)
+                if not rec or not _acct:
+                    journal("Password reset refused", user, user)
+                    return self.send_json({"error": "Reset refused - check username and code"}, 401)
+                if _acct.lockout_left(rec):
+                    return self.send_json({"error": f"Locked - wait {_acct.lockout_left(rec)//60+1} min"}, 429)
+                code = b.get("code", ""); method = ""
+                if b.get("reset_file"):
+                    token, where = _acct.find_reset_file(["/media", "/mnt", str(DATA / "reset-inbox")])
+                    if token and _acct.consume_reset_token(cfg, user, token): method = "reset file " + where
+                if not method and code and _acct.consume_reset_token(cfg, user, code): method = "physical reset token"
+                if not method and code and _acct.consume_recovery_code(rec, code): method = "recovery/backup code"
+                if not method and code and rec.get("totp_secret") and _acct.verify_totp(rec["totp_secret"], code): method = "2FA authenticator"
+                if not method:
+                    _acct.record_failure(rec); save_cfg(cfg)
+                    journal("Password reset failed", user, user)
+                    return self.send_json({"error": "Reset refused - code wrong/expired/used. Options: recovery code, 2FA, KirraNAS admin SSO reset, physical console reset."}, 401)
+                rec["password"] = hash_pw(b["new_password"]); rec.pop("must_change", None)
+                _acct.record_success(rec); codes = _acct.generate_recovery_codes(rec)
+                save_cfg(cfg); SESSIONS.clear()
+                journal("Password reset via " + method, user, user)
+                return self.send_json({"ok": True, "method": method, "recovery_codes": codes})
+            user = (b.get("user") or "").strip().lower(); pw = b.get("password") or ""
             if not user or len(pw) < 6:
                 return self.send_json({"error": "username + password (6+ chars) required"}, 400)
+            codes = None
             if not cfg["users"]:
-                cfg["users"][user] = {"password": hash_pw(pw), "role": "admin"}
-                cfg["acl"]["allow"].append(user); save_cfg(cfg)
-                journal("admin created", user, user)
-            elif user not in cfg["users"] or not check_pw(pw, cfg["users"][user]["password"]):
-                return self.send_json({"error": "login failed"}, 401)
+                if len(pw) < 8:
+                    return self.send_json({"error": "First admin password needs 8+ characters"}, 400)
+                rec = {"password": hash_pw(pw), "role": "admin"}
+                codes = _acct.generate_recovery_codes(rec) if _acct else []
+                cfg["users"][user] = rec
+                if user not in cfg["acl"]["allow"]: cfg["acl"]["allow"].append(user)
+                save_cfg(cfg); journal("admin created + recovery codes issued", user, user)
+            else:
+                rec = cfg["users"].get(user)
+                if rec and _acct and _acct.lockout_left(rec):
+                    return self.send_json({"error": f"Locked - wait {_acct.lockout_left(rec)//60+1} min or Forgot password"}, 429)
+                ok = bool(rec) and check_pw(pw, rec.get("password", ""))
+                if ok and rec.get("totp_secret"):
+                    otp = b.get("otp", "")
+                    ok = _acct.verify_totp(rec["totp_secret"], otp) or _acct.consume_recovery_code(rec, otp)
+                    if not ok:
+                        _acct.record_failure(rec); save_cfg(cfg)
+                        return self.send_json({"error": "Password OK but 2FA/backup code wrong or missing"}, 401)
+                if not ok:
+                    if rec and _acct: _acct.record_failure(rec); save_cfg(cfg)
+                    journal("login failed", user, user)
+                    return self.send_json({"error": "login failed"}, 401)
+                if _acct: _acct.record_success(rec)
+                save_cfg(cfg)
             if user in cfg["acl"].get("deny", []):
                 return self.send_json({"error": "access denied by ACL"}, 403)
             tok = secrets.token_hex(24); SESSIONS[tok] = user
-            body = json.dumps({"ok": True, "user": user}).encode()
+            body = json.dumps({"ok": True, "user": user, "recovery_codes": codes}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json")
             self.send_header("Set-Cookie", f"kd_session={tok}; Path=/; HttpOnly")
             self.send_header("Content-Length", str(len(body))); self.end_headers()
@@ -1067,6 +1138,39 @@ class H(BaseHTTPRequestHandler):
                         journal("preinstall bundle exported", str(safe), user)
                     return self.send_json(out)
                 return self.send_json({"error": "unknown preinstall action"}, 400)
+            if u.path == "/api/account":
+                cfg = load_cfg(); rec = cfg.get("users", {}).get(user, {})
+                if not _acct or not check_pw(b.get("password", ""), rec.get("password", "")):
+                    return self.send_json({"error": "Current password wrong"}, 401)
+                act = b.get("action")
+                if act == "change-password":
+                    if len(b.get("new_password", "")) < 8:
+                        return self.send_json({"error": "New password needs 8+ characters"}, 400)
+                    rec["password"] = hash_pw(b["new_password"]); rec.pop("must_change", None)
+                elif act == "regen-codes":
+                    codes = _acct.generate_recovery_codes(rec); save_cfg(cfg)
+                    journal("Recovery codes regenerated", user, user)
+                    return self.send_json({"ok": True, "recovery_codes": codes})
+                elif act == "totp-start":
+                    rec["totp_pending"] = _acct.new_totp_secret(); save_cfg(cfg)
+                    return self.send_json({"ok": True, "totp_secret": rec["totp_pending"],
+                                           "totp_uri": _acct.totp_uri(rec["totp_pending"], user, "KirraDeploy")})
+                elif act == "totp-confirm":
+                    if not _acct.verify_totp(rec.get("totp_pending", ""), b.get("otp", "")):
+                        return self.send_json({"error": "2FA code wrong"}, 401)
+                    rec["totp_secret"] = rec.pop("totp_pending")
+                elif act == "totp-disable":
+                    if rec.get("totp_secret") and not (_acct.verify_totp(rec["totp_secret"], b.get("otp", ""))
+                            or _acct.consume_recovery_code(rec, b.get("otp", ""))):
+                        return self.send_json({"error": "Valid 2FA/backup code required"}, 401)
+                    rec.pop("totp_secret", None); rec.pop("totp_pending", None)
+                elif act == "status":
+                    return self.send_json({"ok": True, "recovery_codes_left": _acct.recovery_codes_left(rec),
+                                           "totp_enabled": bool(rec.get("totp_secret"))})
+                else:
+                    return self.send_json({"error": "Unknown account action"}, 400)
+                save_cfg(cfg); journal("Account security " + str(act), user, user)
+                return self.send_json({"ok": True, "message": "Done"})
             if u.path == "/api/token/rotate":
                 cfg = load_cfg(); tok = secrets.token_hex(24)
                 cfg["token_hash"] = hashlib.sha256(tok.encode()).hexdigest(); save_cfg(cfg)
@@ -1082,7 +1186,33 @@ def main():
     ap.add_argument("--host", default=os.environ.get(
         "KIRRADEPLOY_HOST", "127.0.0.1" if PORTABLE else "0.0.0.0"),
         help="portable Windows app binds 127.0.0.1 (local service, no admin)")
+    ap.add_argument("--reset-admin", metavar="USER")
+    ap.add_argument("--create-reset-file", metavar="USER")
+    ap.add_argument("--reset-dir", default=".")
+    ap.add_argument("--enable-first-setup", action="store_true")
     a = ap.parse_args()
+    if a.reset_admin or a.create_reset_file or a.enable_first_setup:
+        import getpass
+        cfg = load_cfg(); cfg.setdefault("users", {})
+        if a.enable_first_setup:
+            cfg["users"] = {}; cfg.pop("admin_reset", None); save_cfg(cfg)
+            journal("First-setup re-enabled from console", "", "console")
+            print("First-setup re-enabled. Create admin; recovery codes shown once."); return
+        user = (a.reset_admin or a.create_reset_file).strip().lower()
+        if user not in cfg["users"]:
+            print("Users:", ", ".join(cfg["users"]) or "(none)"); raise SystemExit("Unknown user")
+        if a.create_reset_file:
+            token = _acct.create_reset_token(cfg, user); save_cfg(cfg)
+            dest = pathlib.Path(a.reset_dir) / _acct.RESET_FILENAME
+            dest.parent.mkdir(parents=True, exist_ok=True); dest.write_text(token + "\n")
+            journal("Reset file created from console", str(dest), "console")
+            print(f"Wrote {dest} one-use expires {_acct.RESET_TOKEN_MINUTES} min"); return
+        pw = getpass.getpass(f"New password for {user} (8+): ")
+        if len(pw) < 8 or pw != getpass.getpass("Confirm: "): raise SystemExit("Mismatch/short")
+        rec = cfg["users"][user]; rec["password"] = hash_pw(pw); rec.pop("must_change", None)
+        _acct.record_success(rec); codes = _acct.generate_recovery_codes(rec); save_cfg(cfg)
+        journal("Password reset from console", user, "console")
+        print("Reset. NEW recovery codes save once:\n" + "\n".join(codes)); return
     journal("kirradeploy started", f"v{VERSION} {a.host}:{a.port} portable={PORTABLE}")
     print(f"KirraDeploy v{VERSION} on http://{a.host}:{a.port} "
           f"({'portable, data beside folder: ' + str(DATA) if PORTABLE else 'server'})")
