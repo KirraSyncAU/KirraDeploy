@@ -13,9 +13,10 @@ server** → plain-English preview → visual target disk → dry-run plan +
 typed `ERASE /dev/<disk>` → restore + expand + boot repair + drivers →
 verify + PDF report.
 
-**Universal restore (unique):** DiskGenius `.img/.pmf`, raw/dd, VHD/VHDX,
-VMDK/OVA/OVF, qcow2, VDI, WIM/ESD, Clonezilla + FOG folders, ISO unattended.
-Acronis `.tib` honest limit: proprietary, convert first.
+**Universal restore:** raw `.img/.pmf/.dd` disk and partition images,
+VHD/VHDX, VMDK/OVA/OVF, qcow2, VDI, WIM/ESD, partclone image folders,
+ISO unattended. Proprietary `.tib` images are an honest limit:
+convert first.
 
 Engine `kirradeploy.py` (stdlib, plan generators + discovery, **no disk
 writes** — job runner executes only after typed confirmation), tests
@@ -30,7 +31,6 @@ Install via KirraRescue menu / KirraNAS app store / LXC / VM / Docker.
 ## Docs
 - [docs/HOW-TO.md](docs/HOW-TO.md) — step-by-step wizard + SOP
 - Research/design: `kirradisk-next/docs/OS-DEPLOYMENT.md`
-  (FOG/Clonezilla/MDT/WDS — MDT retired, WDS deprecated)
 
 ## Security — Essential Eight (all Kirra apps)
 HTTPS own CA, MFA TOTP/passkey, KirraNAS SSO, pending-approval PXE hosts,

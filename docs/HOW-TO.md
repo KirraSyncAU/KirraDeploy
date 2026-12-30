@@ -6,7 +6,7 @@
 ## Deploy one PC from USB/share (Phase 1)
 1. Boot **KirraRescue Live** USB (UEFI, Secure Boot shim) → **KirraDeploy wizard**.
 2. **Find image:** plug USB, or connect SMB/NFS share, or type server IP.
-   Wizard lists `.img .vhdx .vmdk .qcow2 .vdi .wim .esd .ova` + Clonezilla/FOG folders.
+   Wizard lists `.img .vhdx .vmdk .qcow2 .vdi .wim .esd .ova` + partclone image folders.
 3. **Preview:** check OS, virtual size fits target, partitions, SHA-256 OK. **?** help per topic.
 4. **Target disk:** visual bar, model/serial/size. Rescue USB + pool members protected.
 5. **Confirm:** read dry-run plan, type `ERASE /dev/<disk>` exactly.
@@ -25,5 +25,5 @@
 - **Classroom (Phase 3):** multicast PIN session, pending-approval hosts, progress wall, slow-host split.
 
 ## Honest limits
-Acronis `.tib` convert-first · snapshot files merge-first · BitLocker needs
+Proprietary `.tib` convert-first · snapshot files merge-first · BitLocker needs
 your key (no bypass) · bad sectors: ddrescue image first, replace disk.

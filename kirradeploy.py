@@ -11,8 +11,8 @@ import os, re, hashlib, json
 # --- Universal image formats ---------------------------------------------
 # ext -> (kind, engine, plain-English note)
 FORMATS = {
- ".img":  ("raw",       "ddrescue/dd", "DiskGenius / raw disk image"),
- ".pmf":  ("raw",       "ddrescue/dd", "DiskGenius partition image (verify header)"),
+ ".img":  ("raw",       "ddrescue/dd", "Raw disk image"),
+ ".pmf":  ("raw",       "ddrescue/dd", "Partition image (verify header)"),
  ".dd":   ("raw",       "ddrescue/dd", "Raw disk copy"),
  ".raw":  ("raw",       "ddrescue/dd", "Raw disk image"),
  ".vhd":  ("vhd",       "qemu-img",    "Hyper-V virtual disk"),
@@ -25,22 +25,22 @@ FORMATS = {
  ".wim":  ("wim",       "wimlib/DISM", "Windows install image"),
  ".esd":  ("wim",       "wimlib/DISM", "Windows install image (compressed)"),
  ".iso":  ("iso",       "installer",   "Install media (unattended answer file)"),
- ".tib":  ("proprietary","convert-first","Acronis — proprietary, convert first (honest limit)"),
+ ".tib":  ("proprietary","convert-first","Proprietary image — convert first (honest limit)"),
 }
 IMAGE_EXTS = tuple(FORMATS)
 DEV_RE = re.compile(r"^/dev/(sd[a-z]|nvme\d+n\d+|vd[a-z]|mmcblk\d+)$")
 
 def detect_format(path):
-    """Return format info for a file or Clonezilla/FOG folder, else None."""
+    """Return format info for a file or partclone image folder, else None."""
     if os.path.isdir(path):
         names = os.listdir(path)
         if any(n.endswith(("-ptcl-img.gz","-ptcl-img.zst","-ptcl-img")) or
                n in ("parts","disk","blkdev.list") for n in names):
             return {"kind":"clonezilla","engine":"partclone",
-                    "note":"Clonezilla image folder"}
+                    "note":"partclone image folder"}
         if any(n.endswith(".img") for n in names) and \
            any(n in ("d1.partitions","d1.fixed_size_partitions") for n in names):
-            return {"kind":"fog","engine":"partclone","note":"FOG image folder"}
+            return {"kind":"fog","engine":"partclone","note":"partclone image folder (PXE layout)"}
         return None
     ext = os.path.splitext(path)[1].lower()
     if ext in FORMATS:
@@ -110,7 +110,7 @@ def restore_plan(image, target, target_gb, image_virtual_gb=None,
     kind = prev["kind"] if prev else detect_format(image) and detect_format(image)["kind"]
     if not kind: raise ValueError(f"Unknown image type: {image}")
     if kind == "proprietary":
-        raise ValueError("Acronis .tib is proprietary — convert to VHDX/raw first.")
+        raise ValueError("Proprietary .tib image — convert to VHDX/raw first.")
     if image_virtual_gb and image_virtual_gb > target_gb:
         raise ValueError(f"Image needs {image_virtual_gb} GB, target is {target_gb} GB. "
                          "Shrink-to-fit only works if used data fits — capture again smaller.")
@@ -122,7 +122,7 @@ def restore_plan(image, target, target_gb, image_virtual_gb=None,
     ]
     if kind == "raw":
         steps.append({"step":"restore","cmd":["ddrescue","-f",image,target],
-                      "plain":"Copy raw/DiskGenius image to disk (bad-sector safe)"})
+                      "plain":"Copy raw disk image to disk (bad-sector safe)"})
     elif kind in ("vhd","vhdx","vmdk","qcow2","vdi"):
         steps.append({"step":"restore",
                       "cmd":["qemu-img","convert","-p","-O","raw",image,target],
