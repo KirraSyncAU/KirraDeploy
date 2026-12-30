@@ -1,53 +1,49 @@
-# KirraDeploy — Capture once. Deploy anywhere.
+# <img src="assets/icon.png" width="32" alt="KirraDeploy icon"> KirraDeploy
 
-![KirraDeploy rescue wizard](docs/screenshot-kirradeploy-wizard.png)
-![KirraDeploy server](docs/screenshot-kirradeploy-server.png)
+**Help & how-to (every feature, with screenshots): [docs/HELP.md](docs/HELP.md)**
 
-OS deployment for the **KirraDisk Suite** (approved by Rasel Mahmud,
-27 Dec 2026): **KirraDeploy** server + **KirraDisk** disk/partition/pool
-manager + **KirraRescue Live** USB/ISO/PXE client.
+Deploy any OS image to any machine. Separate server app for KirraNAS:
+installed from KirraNAS it auto-connects to This KirraNAS with SSO;
+standalone it has its own login and agent token. Open source, no subscription.
 
-## Phase 1 (this build) — rescue wizard universal restore
-Boot KirraRescue Live → wizard finds image on **USB / SMB / NFS / local /
-server** → plain-English preview → visual target disk → dry-run plan +
-typed `ERASE /dev/<disk>` → restore + expand + boot repair + drivers →
-verify + PDF report.
 
-**Universal restore:** raw `.img/.pmf/.dd` disk and partition images,
-VHD/VHDX, VMDK/OVA/OVF, qcow2, VDI, WIM/ESD, partclone image folders,
-ISO unattended. Proprietary `.tib` images are an honest limit:
-convert first.
+## Status v0.5.0 — OEM Builder + KirraOEMBuilder Windows app + Pre-Install
+- Windows app: tray + local service (admin) + browser, EXE/MSI/portable;
+  same engine/profile as NAS module (JSON export/import sync)
+- 37-setting debloat/customise catalogue with risk/reversible/technical detail
+- SOP dashboard, starred submenu, floating dock, Log Viewer journal
+- Image Library: add image from server/NAS path, SHA-256 on add
+  (Windows ISO/image is user-supplied official only, never bundled;
+  KirraDisk OEM Builder output belongs here)
+- Host inventory: manual add + boot-agent auto-register with token
+- PXE: proxyDHCP dnsmasq config + iPXE menu generated from Image Library,
+  served at /boot/menu.ipxe; TFTP layout documented
+- Rescue boot auto-discovery: mDNS _kirradeploy._tcp + /api/discover,
+  manual IP + login/token fallback
+- Deploy jobs: queue, progress reported by boot agent, resume state kept
+- Post-deploy profiles: hostname pattern, users, driver pack, first-boot script
+- ACL allow/deny, agent token panel (rotate, shown once), Help → About
+- Tray app (Windows/Linux) opens the browser; slim project ISO variant:
+  basic NAS + storage + File Browser default + KirraDeploy default
 
-Engine `kirradeploy.py` (stdlib, plan generators + discovery, **no disk
-writes** — job runner executes only after typed confirmation), tests
-`tests/test_deploy.py` pass.
+## Install
+- KirraNAS App Store (Default section), native/Docker/LXC, Gatekeeper SSO
+- Standalone: `sudo ./install.sh` → http://<host>:8773, create admin first open
+- Docker: `docker compose up -d`
 
-## Server (Phase 2 design, LXC-ready)
-[server/README-LXC.md](server/README-LXC.md) — proxyDHCP (UniFi DHCP
-untouched), TFTP signed iPXE only, HTTPS image library on ZFS/Btrfs/NAS,
-pending-approval hosts, MFA/passkey, KirraNAS SSO, PBS backup.
-Install via KirraRescue menu / KirraNAS app store / LXC / VM / Docker.
+Concept, founder and project management: Rasel Mahmud.
+Developers: Ashi and Arizrah. MIT. KirraSyncAU@gmail.com
 
-## Docs
-- [docs/HOW-TO.md](docs/HOW-TO.md) — step-by-step wizard + SOP
-- Research/design: `kirradisk-next/docs/OS-DEPLOYMENT.md`
+Pre-Install Checklist: see [docs/PREINSTALL.md](docs/PREINSTALL.md) — BRAND-SERIAL naming, brand agent, Intune hash add/skip, first-boot winget apps.
 
-## Security — Essential Eight (all Kirra apps)
-HTTPS own CA, MFA TOTP/passkey, KirraNAS SSO, pending-approval PXE hosts,
-PIN sessions, no secrets in TFTP/unattend, signed boot, least privilege,
-audit every capture/deploy/wipe, patch + tested backup.
+Architecture focus (Rasel, 30 Dec 2026): **64-bit only** for KirraRescue/KirraDeploy/KirraCloud/OEM/Windows apps; KirraNAS 32-bit i386 is the sole exception for now. No i386 Rescue/Deploy ISO work; Rescue ISO future amd64 build on hub5 when Rasel says.
 
-Credit: Concept, idea and project management — Rasel Mahmud.
-Developers: Ashi and Arizrah, KirraSync AU team. MIT.
+## Screenshots
 
-## ⭐ Agent Actions (planned)
-Following KirraWatch: visible Agent Actions log in the portal menu reporting
-every agent task — image capture, deploy, wipe, verify — in plain English
-with expandable technical detail. Agents auto-create Cases and auto-close
-only when checksum-verified, with an Action Needed list. Planned, not yet built.
+![KirraDeploy dashboard](docs/screenshots/01-dashboard.png)
 
-## Standards
-Floating bottom menu dock (☰ Menu, ↑ Top, ⚠ Action Needed count in dock +
-menu top, logo click to top), live demo before install (sample data, DEMO
-banner), email/webhook notifications, case-insensitive usernames.
-Honest status: Phase 1 plan-only, no disk writes in this build.
+![Pre-Install checklist](docs/screenshots/02-preinstall-checklist.png)
+
+![OEM Builder](docs/screenshots/16-oem-builder-iso-source.png)
+
+Full illustrated guide: [docs/HELP.md](docs/HELP.md)

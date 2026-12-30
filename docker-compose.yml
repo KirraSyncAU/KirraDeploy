@@ -1,0 +1,8 @@
+services:
+  kirradeploy:
+    image: python:3.12-slim
+    command: python3 /app/app.py --port 8773
+    volumes: ["./:/app", "kirradeploy-data:/srv/kirra-apps/kirradeploy"]
+    ports: ["8773:8773"]
+    restart: unless-stopped
+volumes: {kirradeploy-data: {}}
