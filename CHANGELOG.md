@@ -1,4 +1,30 @@
+## 0.5.9 — 31 Dec 2026
+- Portable = NO login (Rasel): portable zip/flag/env/--portable opens straight in, binds 127.0.0.1 only, data beside folder; optional Portable lock in Settings restores login. Installed/NAS unchanged: own login + KirraNAS SSO + ACL.
+
+## 0.5.8 — 31 Dec 2026
+- Branding pre-populated KirraSyncAU (manufacturer, GitHub support URL, KirraSyncAU@gmail.com), model/phone optional; OEM logo browse/drag-drop any image auto square 256x256 BMP in bundle/ISO/autounattend.
+
+## 0.5.8 — 31 Dec 2026
+- SOP card/list view toggle in header (▦ Cards default like Deploy Customize / ☰ List compact), persisted per browser (kirra-view); all card sections follow it.
+
+## 0.5.6 — Pre-Install parity + Post-Install (Rasel, 31 Dec 2026)
+- KirraDeploy Pre-Install + OEM Builder now match KirraRescue sections/order: Wallpaper/Lock/Logon browse/drag-drop (auto 1920x1080, screensaver lock slideshow, user icon), Essential Eight ML selector + 8 controls, KirraSecure Firewall categories/install mode/auto-update, Kirra apps (KirraWatch+KirraSecure optional ticked default), Windows ISO Browse, Export destination, Create custom ISO, Summary.
+- New ⭐ Post-Install tab: portable any-PC install allowed apps, patch applications (winget pick list + schedule), uninstall pick list, Intune enrol/hash, KirraWatch policy push, preview/download script/apply with progress. API /api/postinstall (+/apps /patchable /job).
+- Packaging: postinstall + preinstall_* modules in EXE/MSI/portable/install.sh (were missing — parity silently off installed).
+
+## 0.5.5
+- Password strength meter always visible on sign-in as well as setup/reset/change: empty-state hint with 12+ characters Essential Eight recommendation, live Weak-Excellent bar as you type; token/secret fields excluded. Login SOP test assertions added for the sign-in strength hint.
+
+## 0.5.4
+- Build SOP login audit: password show/hide eye on every password field, confirm + strength meter on setup/reset, Essential Eight recommendation card on login, recovery/2FA guide. All Kirra apps.
+
 # Changelog
+
+## 0.5.3 — 31 Dec 2026
+- WiX WIX0367 fix: explicit GUIDs, one file per component (Deploy + OEMBuilder). Tray auto-starts local service and waits for health; root aliases.
+
+## 0.5.2 — 31 Dec 2026
+- account_recovery.py packaged in Deploy/OEMBuilder EXE/MSI/portable; installer versions aligned to VERSION (were stale 0.5.0). BuildKit source audit test added.
 
 ## 0.5.1 — Account recovery
 - Same Kirra standard as KirraRescue 0.6.0: recovery codes, TOTP 2FA, Forgot password, SSO admin reset, console/reset-file/first-setup, lockout, audit. Docs/screenshots ACCOUNT-RECOVERY.md + HELP.md.

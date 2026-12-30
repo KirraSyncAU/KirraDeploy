@@ -8,8 +8,8 @@ if %errorlevel% neq 0 (
   exit /b
 )
 rem KirraDeploy Windows build - run on Windows desktop (Rasel test build).
-rem Produces downloads\KirraDeploy-Setup-0.5.0.exe, downloads\KirraDeploy-0.5.0.msi
-rem and downloads\KirraDeploy-Portable-0.5.0.zip (portable: unzip, run
+rem Produces downloads\KirraDeploy-Setup-0.5.9.exe, downloads\KirraDeploy-0.5.9.msi
+rem and downloads\KirraDeploy-Portable-0.5.9.zip (portable: unzip, run
 rem Start-KirraDeploy.cmd, no install/registry, data beside folder).
 rem User download = Setup EXE / MSI / Portable ZIP only, never this build kit.
 setlocal EnableExtensions EnableDelayedExpansion
@@ -18,18 +18,25 @@ set "ROOT=%~dp0..\.."
 set "DOWNLOADS=%ROOT%\downloads"
 if not exist "%DOWNLOADS%" mkdir "%DOWNLOADS%"
 set "LOG=%DOWNLOADS%\build.log"
-echo KirraDeploy build 0.5.0 started %DATE% %TIME% > "%LOG%"
+echo KirraDeploy build 0.5.9 started %DATE% %TIME% > "%LOG%"
 echo Log file: %LOG%
 echo.
 echo === Checking source files ===
 if not exist "..\..\LICENSE" (echo ERROR: missing source file ..\..\LICENSE & goto :fail)
 if not exist "..\..\VERSION" (echo ERROR: missing source file ..\..\VERSION & goto :fail)
 if not exist "..\..\app.py" (echo ERROR: missing source file ..\..\app.py & goto :fail)
+if not exist "..\..\account_recovery.py" (echo ERROR: missing source file ..\..\account_recovery.py & goto :fail)
 if not exist "..\..\oem.py" (echo ERROR: missing source file ..\..\oem.py & goto :fail)
 if not exist "..\..\preinstall.py" (echo ERROR: missing source file ..\..\preinstall.py & goto :fail)
 if not exist "..\..\debloat.py" (echo ERROR: missing source file ..\..\debloat.py & goto :fail)
 if not exist "..\..\customize.py" (echo ERROR: missing source file ..\..\customize.py & goto :fail)
 if not exist "..\..\kirra_sources.py" (echo ERROR: missing source file ..\..\kirra_sources.py & goto :fail)
+if not exist "..\..\postinstall.py" (echo ERROR: missing source file ..\..\postinstall.py & goto :fail)
+if not exist "..\..\preinstall_images.py" (echo ERROR: missing source file ..\..\preinstall_images.py & goto :fail)
+if not exist "..\..\preinstall_essential8.py" (echo ERROR: missing source file ..\..\preinstall_essential8.py & goto :fail)
+if not exist "..\..\preinstall_kirrasecure.py" (echo ERROR: missing source file ..\..\preinstall_kirrasecure.py & goto :fail)
+if not exist "..\..\preinstall_kirraapps.py" (echo ERROR: missing source file ..\..\preinstall_kirraapps.py & goto :fail)
+if not exist "..\..\preinstall_drivers.py" (echo ERROR: missing source file ..\..\preinstall_drivers.py & goto :fail)
 if not exist "..\..\assets\icon.png" (echo ERROR: missing source file ..\..\assets\icon.png & goto :fail)
 if not exist "..\windows\KirraDeploy-Tray.ps1" (echo ERROR: missing source file ..\windows\KirraDeploy-Tray.ps1 & goto :fail)
 if not exist "..\windows-oembuilder\Get-Tools.ps1" (echo ERROR: missing source file ..\windows-oembuilder\Get-Tools.ps1 & goto :fail)
@@ -145,31 +152,31 @@ echo === Building Setup EXE ===
 "%ISCC%" KirraDeploy.iss >>"%LOG%" 2>&1
 set "BUILD_RC=!ERRORLEVEL!"
 if not "!BUILD_RC!"=="0" (echo ERROR: Inno Setup build FAILED exit code !BUILD_RC! - see %LOG% & type "%LOG%" & goto :fail)
-if not exist "%DOWNLOADS%\KirraDeploy-Setup-0.5.0.exe" (echo ERROR: EXE not created: %DOWNLOADS%\KirraDeploy-Setup-0.5.0.exe & goto :fail)
-echo EXE OK: %DOWNLOADS%\KirraDeploy-Setup-0.5.0.exe
+if not exist "%DOWNLOADS%\KirraDeploy-Setup-0.5.9.exe" (echo ERROR: EXE not created: %DOWNLOADS%\KirraDeploy-Setup-0.5.9.exe & goto :fail)
+echo EXE OK: %DOWNLOADS%\KirraDeploy-Setup-0.5.9.exe
 echo.
 echo === Building MSI ===
-"%WIX%" build KirraDeploy.wxs -o "%DOWNLOADS%\KirraDeploy-0.5.0.msi" >>"%LOG%" 2>&1
+"%WIX%" build KirraDeploy.wxs -o "%DOWNLOADS%\KirraDeploy-0.5.9.msi" >>"%LOG%" 2>&1
 set "BUILD_RC=!ERRORLEVEL!"
 if not "!BUILD_RC!"=="0" (echo ERROR: WiX MSI build FAILED exit code !BUILD_RC! - see %LOG% & type "%LOG%" & goto :fail)
-if not exist "%DOWNLOADS%\KirraDeploy-0.5.0.msi" (echo ERROR: MSI not created: %DOWNLOADS%\KirraDeploy-0.5.0.msi & goto :fail)
-echo MSI OK: %DOWNLOADS%\KirraDeploy-0.5.0.msi
+if not exist "%DOWNLOADS%\KirraDeploy-0.5.9.msi" (echo ERROR: MSI not created: %DOWNLOADS%\KirraDeploy-0.5.9.msi & goto :fail)
+echo MSI OK: %DOWNLOADS%\KirraDeploy-0.5.9.msi
 echo.
 echo === Building Portable ZIP (no install, no registry) ===
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build-Portable.ps1" -Version 0.5.0 >>"%LOG%" 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build-Portable.ps1" -Version 0.5.9 >>"%LOG%" 2>&1
 set "BUILD_RC=!ERRORLEVEL!"
 if not "!BUILD_RC!"=="0" (echo ERROR: Portable ZIP build FAILED exit code !BUILD_RC! - see %LOG% & type "%LOG%" & goto :fail)
-if not exist "%DOWNLOADS%\KirraDeploy-Portable-0.5.0.zip" (echo ERROR: Portable ZIP not created: %DOWNLOADS%\KirraDeploy-Portable-0.5.0.zip & goto :fail)
-echo Portable OK: %DOWNLOADS%\KirraDeploy-Portable-0.5.0.zip
+if not exist "%DOWNLOADS%\KirraDeploy-Portable-0.5.9.zip" (echo ERROR: Portable ZIP not created: %DOWNLOADS%\KirraDeploy-Portable-0.5.9.zip & goto :fail)
+echo Portable OK: %DOWNLOADS%\KirraDeploy-Portable-0.5.9.zip
 
 echo [6/6] SHA-256 checksums...
-powershell -NoProfile -Command "Get-ChildItem '%DOWNLOADS%\KirraDeploy-*0.5.0*' -File | Where-Object Name -notmatch 'sha256$' | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name } | Set-Content '%DOWNLOADS%\SHA256SUMS-0.5.0.txt'; Get-Content '%DOWNLOADS%\SHA256SUMS-0.5.0.txt'"
+powershell -NoProfile -Command "Get-ChildItem '%DOWNLOADS%\KirraDeploy-*0.5.9*' -File | Where-Object Name -notmatch 'sha256$' | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name } | Set-Content '%DOWNLOADS%\SHA256SUMS-0.5.9.txt'; Get-Content '%DOWNLOADS%\SHA256SUMS-0.5.9.txt'"
 echo.
 echo === DONE - output files ===
 dir "%DOWNLOADS%"
 echo Done %DATE% %TIME%>>"%LOG%"
 echo.
-echo SUCCESS. Install: downloads\KirraDeploy-Setup-0.5.0.exe or MSI, or unzip downloads\KirraDeploy-Portable-0.5.0.zip
+echo SUCCESS. Install: downloads\KirraDeploy-Setup-0.5.9.exe or MSI, or unzip downloads\KirraDeploy-Portable-0.5.9.zip
 pause
 exit /b 0
 :fail

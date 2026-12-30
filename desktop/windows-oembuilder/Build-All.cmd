@@ -20,7 +20,7 @@ set "DOWNLOADS=%ROOT%\downloads"
 if not exist "%DOWNLOADS%" mkdir "%DOWNLOADS%"
 set "LOG=%DOWNLOADS%\build.log"
 set /p VERSION=<"%ROOT%\VERSION"
-if not defined VERSION set "VERSION=0.5.0"
+if not defined VERSION set "VERSION=0.5.9"
 echo KirraOEMBuilder build %VERSION% started %DATE% %TIME% > "%LOG%"
 echo Version: %VERSION%
 echo Log file: %LOG%
@@ -29,6 +29,7 @@ echo === Checking source files ===
 if not exist "..\..\LICENSE" (echo ERROR: missing source file ..\..\LICENSE & echo ERROR: missing source file ..\..\LICENSE>>"%LOG%" & goto :fail)
 if not exist "..\..\VERSION" (echo ERROR: missing source file ..\..\VERSION & echo ERROR: missing source file ..\..\VERSION>>"%LOG%" & goto :fail)
 if not exist "..\..\app.py" (echo ERROR: missing source file ..\..\app.py & echo ERROR: missing source file ..\..\app.py>>"%LOG%" & goto :fail)
+if not exist "..\..\account_recovery.py" (echo ERROR: missing source file ..\..\account_recovery.py & goto :fail)
 if not exist "..\..\oem.py" (echo ERROR: missing source file ..\..\oem.py & echo ERROR: missing source file ..\..\oem.py>>"%LOG%" & goto :fail)
 if not exist "..\..\preinstall.py" (echo ERROR: missing source file ..\..\preinstall.py & echo ERROR: missing source file ..\..\preinstall.py>>"%LOG%" & goto :fail)
 if not exist "..\..\assets\icon.png" (echo ERROR: missing source file ..\..\assets\icon.png & echo ERROR: missing source file ..\..\assets\icon.png>>"%LOG%" & goto :fail)
@@ -160,7 +161,7 @@ echo === Building portable zip (staged folder, config/data beside folder) ===
 set "STAGE=%DOWNLOADS%\portable-stage\KirraOEMBuilder-%VERSION%-portable"
 if exist "%DOWNLOADS%\portable-stage" rmdir /s /q "%DOWNLOADS%\portable-stage"
 mkdir "%STAGE%\assets" "%STAGE%\data" "%STAGE%\config" "%STAGE%\tools"
-for %%F in (app.py oem.py preinstall.py debloat.py customize.py kirra_sources.py VERSION LICENSE) do copy /y "..\..\%%F" "%STAGE%\" >>"%LOG%" 2>&1
+for %%F in (app.py account_recovery.py oem.py preinstall.py debloat.py customize.py kirra_sources.py postinstall.py preinstall_images.py preinstall_essential8.py preinstall_kirrasecure.py preinstall_kirraapps.py preinstall_drivers.py VERSION LICENSE) do copy /y "..\..\%%F" "%STAGE%\" >>"%LOG%" 2>&1
 copy /y "..\..\assets\icon.png" "%STAGE%\assets\" >>"%LOG%" 2>&1
 for %%F in (KirraOEMBuilder.cmd KirraOEMBuilder-Tray.ps1 Get-Tools.ps1 README-PORTABLE.txt kirradeploy.ico) do copy /y "%%F" "%STAGE%\" >>"%LOG%" 2>&1
 echo portable: config/data beside this folder, no install, no admin> "%STAGE%\portable.flag"

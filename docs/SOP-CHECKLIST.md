@@ -59,3 +59,8 @@ before reporting ready. Screenshot each main tab into
       portable auto tools + SHA256SUMS + no-ISO audit
 - [x] Screenshots of new Debloat/Customize sections captured headless
       (see docs/HELP.md); dashboard/main refreshed from same capture
+
+- [x] Login/setup SOP: password eye show/hide every field, confirm + strength, Essential Eight card, favicon, theme + fixed status colours, guide, Help→About, recovery/2FA (31 Dec 2026 audit)
+- [x] Card/list view toggle in header — ▦ Cards default
+      (Deploy Customize style), ☰ List compact, persisted
+      per browser; every card section follows it

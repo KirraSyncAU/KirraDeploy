@@ -49,8 +49,11 @@ function Start-LocalService([switch]$AsAdmin) {
   $args += @("`"$root\app.py`"", "--host", "127.0.0.1", "--port", "8773")
   if ($AsAdmin) { Start-Process $py -ArgumentList $args -Verb RunAs -WindowStyle Hidden }
   else { Start-Process $py -ArgumentList $args -WindowStyle Hidden }
-  for ($i = 0; $i -lt 20; $i++) { if (Test-Service) { break }; Start-Sleep -Milliseconds 500 }
-  Start-Process $url
+  for ($i = 0; $i -lt 60; $i++) { if (Test-Service) { break }; Start-Sleep -Milliseconds 500 }
+  if (Test-Service) { Start-Process $url }
+  else { [System.Windows.Forms.MessageBox]::Show(
+      "Local service did not answer at $url yet. Wait a few seconds and click Open again, or check Python.",
+      "KirraOEMBuilder") | Out-Null }
 }
 function Stop-LocalService {
   Get-CimInstance Win32_Process -Filter "Name like 'python%'" -ErrorAction SilentlyContinue |

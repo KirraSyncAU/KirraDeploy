@@ -216,12 +216,12 @@ class IsoInspectBuildTests(unittest.TestCase):
 
 class PortableAuditTests(unittest.TestCase):
     def test_version_consistent_049(self):
-        self.assertEqual((ROOT / "VERSION").read_text().strip(), "0.5.0")
-        self.assertEqual(app.VERSION, "0.5.0")
-        self.assertEqual(oem.VERSION, "0.5.0")
+        self.assertEqual((ROOT / "VERSION").read_text().strip(), "0.5.9")
+        self.assertEqual(app.VERSION, "0.5.9")
+        self.assertEqual(oem.VERSION, "0.5.9")
         for rel in ("desktop/windows-oembuilder/KirraOEMBuilder.iss",
                     "desktop/windows-oembuilder/KirraOEMBuilder.wxs"):
-            self.assertIn("0.5.0", (ROOT / rel).read_text(), rel)
+            self.assertIn("0.5.9", (ROOT / rel).read_text(), rel)
         build = (ROOT / "desktop/windows-oembuilder/Build-All.cmd").read_text()
         self.assertNotIn("0.4.8", build)
         self.assertIn("set /p VERSION=", build)

@@ -55,3 +55,7 @@ KirraNAS admin SSO reset, console/SSH reset, one-use reset file on
 USB/share, first-setup only from console. No backdoor/default
 password. Guide: [docs/ACCOUNT-RECOVERY.md](docs/ACCOUNT-RECOVERY.md)
 · Help: [docs/HELP.md](docs/HELP.md)
+
+
+## Pre-Install parity + Post-Install (0.5.6)
+KirraDeploy Pre-Install and OEM Builder have the same sections as KirraRescue: Debloat, Privacy/AI, Optimize, Customize, Wallpaper/Lock/Logon (browse/drag-drop, auto-sized), Region, Accounts/OOBE, Intune hash, Apps/WinGet, Drivers, Branding, Essential Eight, KirraSecure Firewall, Windows ISO Browse, Export destination, Create custom ISO, Summary. The ⭐ Post-Install tab patches/installs/uninstalls apps on an already-installed PC (portable), Intune enrol/hash, KirraWatch policy push — preview first, restore point, progress/log.

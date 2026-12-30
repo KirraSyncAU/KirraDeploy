@@ -1,14 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="KirraDeploy" Manufacturer="KirraSyncAU" Version="0.5.0"
+  <Package Name="KirraDeploy" Manufacturer="KirraSyncAU" Version="0.5.9"
            UpgradeCode="8d5f3b02-4e7c-4a19-a6c2-3b5d8e91f05b" Scope="perMachine">
     <MajorUpgrade DowngradeErrorMessage="A newer KirraDeploy is installed." />
     <MediaTemplate EmbedCab="yes" /><Icon Id="KirraDeployIcon" SourceFile="kirradeploy.ico" /><Property Id="ARPPRODUCTICON" Value="KirraDeployIcon" />
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="KirraDeploy">
-        <Component Id="AppFiles" Guid="*">
-          <File Source="..\..\app.py" /><File Source="..\..\oem.py" /><File Source="..\..\preinstall.py" /><File Source="..\..\debloat.py" /><File Source="..\..\customize.py" /><File Source="..\..\kirra_sources.py" />
-          <File Source="..\windows\KirraDeploy-Tray.ps1" /><File Source="portable\Start-KirraDeploy.cmd" /><File Source="..\windows-oembuilder\Get-Tools.ps1" /><File Source="portable\README.txt" /><File Source="kirradeploy.ico" /><File Source="..\..\VERSION" /><File Source="..\..\LICENSE" />
+        <Component Id="AppFiles" Guid="40cac94b-fef1-5482-96ab-937bcafc51c4">
+          <File Source="..\..\app.py" />
+        </Component>
+        <Component Id="AppFiles2" Guid="78e3ca3e-732f-5aa1-a44b-14bca0f29d99">
+          <File Source="..\..\account_recovery.py" />
+        </Component>
+        <Component Id="AppFiles3" Guid="ad611ba7-97ce-51b7-9eb8-854cc0c22728">
+          <File Source="..\..\oem.py" />
+        </Component>
+        <Component Id="AppFiles4" Guid="20a39dcb-6c1e-548c-8e68-30972dc52086">
+          <File Source="..\..\preinstall.py" />
+        </Component>
+        <Component Id="AppFiles5" Guid="8d173a27-d731-5bca-a630-342e0ccc96db">
+          <File Source="..\..\debloat.py" />
+        </Component>
+        <Component Id="AppFiles6" Guid="d8d5f812-8cfa-5b92-b4ec-fe24ea0c2dff">
+          <File Source="..\..\customize.py" />
+        </Component>
+        <Component Id="AppFiles7" Guid="b51b8c1c-74c1-5af1-8953-a47a99cb5b51">
+          <File Source="..\..\kirra_sources.py" />
+        </Component>
+        <Component Id="AppFiles8" Guid="a7d2fa75-31b5-5360-98fa-9b701788018a">
+          <File Source="..\windows\KirraDeploy-Tray.ps1" />
+        </Component>
+        <Component Id="AppFiles9" Guid="03cdeebe-951c-57d5-801d-9cdaa6632d78">
+          <File Source="portable\Start-KirraDeploy.cmd" />
+        </Component>
+        <Component Id="AppFiles10" Guid="5d88f689-b40c-537c-98e2-5cee3a31f99f">
+          <File Source="..\windows-oembuilder\Get-Tools.ps1" />
+        </Component>
+        <Component Id="AppFiles11" Guid="a501a445-02ad-564c-8418-018df8ceca4e">
+          <File Source="portable\README.txt" />
+        </Component>
+        <Component Id="AppFiles12" Guid="b7c69f5b-288e-5e10-939e-6b11e96074aa">
+          <File Source="kirradeploy.ico" />
+        </Component>
+        <Component Id="AppFiles13" Guid="76e46f32-587d-57fb-be82-b1b546ac222e">
+          <File Source="..\..\VERSION" />
+        </Component>
+        <Component Id="AppFiles14" Guid="3a7caada-438f-5ccf-932b-f298b4398557">
+          <File Source="..\..\LICENSE" />
+        </Component>
+        <Component Id="ParityFiles1" Guid="c424d9e1-a7bb-5aa6-9c40-198d70a01941">
+          <File Source="..\..\postinstall.py" />
+        </Component>
+        <Component Id="ParityFiles2" Guid="4be2f38e-c56c-5d7d-baca-fbf26c47107d">
+          <File Source="..\..\preinstall_images.py" />
+        </Component>
+        <Component Id="ParityFiles3" Guid="ce10de3f-a055-5094-9050-728e879b90d8">
+          <File Source="..\..\preinstall_essential8.py" />
+        </Component>
+        <Component Id="ParityFiles4" Guid="90a63315-e68e-580f-b1a2-9b9b460c63ae">
+          <File Source="..\..\preinstall_kirrasecure.py" />
+        </Component>
+        <Component Id="ParityFiles5" Guid="1f58e7a5-102f-57b7-b3d8-d679bfb1ae88">
+          <File Source="..\..\preinstall_kirraapps.py" />
+        </Component>
+        <Component Id="ParityFiles6" Guid="b82c264e-c7ba-5848-a5ce-694de3a78242">
+          <File Source="..\..\preinstall_drivers.py" />
         </Component>
         <Directory Id="AssetsDir" Name="assets"><Component Id="AssetFiles" Guid="8d5f3b02-4e7c-4a19-a6c2-3b5d8e91f05c"><File Source="..\..\assets\icon.png" /></Component></Directory>
       </Directory>
@@ -24,6 +80,6 @@
         <Shortcut Id="TrayShortcut" Name="KirraDeploy" Target="[SystemFolder]WindowsPowerShell\v1.0\powershell.exe" Arguments="-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File &quot;[INSTALLFOLDER]KirraDeploy-Tray.ps1&quot;" WorkingDirectory="INSTALLFOLDER" Icon="KirraDeployIcon" />
         <RemoveFolder Id="RemoveMenuDir" On="uninstall" /><RegistryValue Root="HKCU" Key="Software\KirraSyncAU\KirraDeploy" Name="installed" Type="integer" Value="1" KeyPath="yes" />
       </Component></Directory></StandardDirectory>
-    <Feature Id="Main"><ComponentRef Id="AppFiles" /><ComponentRef Id="AssetFiles" /><ComponentRef Id="DataFolder" /><ComponentRef Id="TrayAutostart" /><ComponentRef Id="MenuShortcut" /></Feature>
+    <Feature Id="Main"><ComponentRef Id="AppFiles" /><ComponentRef Id="AppFiles14" /><ComponentRef Id="AppFiles13" /><ComponentRef Id="AppFiles12" /><ComponentRef Id="AppFiles11" /><ComponentRef Id="AppFiles10" /><ComponentRef Id="AppFiles9" /><ComponentRef Id="AppFiles8" /><ComponentRef Id="AppFiles7" /><ComponentRef Id="AppFiles6" /><ComponentRef Id="AppFiles5" /><ComponentRef Id="AppFiles4" /><ComponentRef Id="AppFiles3" /><ComponentRef Id="AppFiles2" /><ComponentRef Id="AssetFiles" /><ComponentRef Id="DataFolder" /><ComponentRef Id="TrayAutostart" /><ComponentRef Id="MenuShortcut" /><ComponentRef Id="ParityFiles1" /><ComponentRef Id="ParityFiles2" /><ComponentRef Id="ParityFiles3" /><ComponentRef Id="ParityFiles4" /><ComponentRef Id="ParityFiles5" /><ComponentRef Id="ParityFiles6" /></Feature>
   </Package>
 </Wix>

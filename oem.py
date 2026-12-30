@@ -24,7 +24,7 @@ ROOT = _src.default_data_dir() if _src else Path(
 DEMO = False
 LOCK = threading.Lock()
 JOBS = {}
-VERSION = "0.5.0"
+VERSION = "0.5.9"
 
 # ---------------------------------------------------------------- KirraOEM Builder
 # Clean-room Windows OEM ISO customisation. The user supplies their own
@@ -53,8 +53,8 @@ OEM_PROFILE_DEFAULTS = {
     "computer_name": "", "must_change_first_login": True, "user_name": "", "oobe_hide_eula": True,
     "oobe_hide_online_account": True, "oobe_hide_wireless": False,
     "privacy_express": True, "hardware_bypass": False, "theme": "dark",
-    "background": "", "lockscreen": "", "oem_manufacturer": "", "oem_model": "",
-    "oem_support_url": "", "oem_support_phone": "", "oem_logo": "",
+    "background": "", "lockscreen": "", "oem_manufacturer": "KirraSyncAU", "oem_model": "",
+    "oem_support_url": "https://github.com/KirraSyncAU", "oem_support_email": "KirraSyncAU@gmail.com", "oem_support_phone": "", "oem_logo": "",
     "apps_folder": "", "driver_model": "",
     "debloat": _debloat.recommended() if _debloat else [],
     "customize": _customize.recommended() if _customize else [],
@@ -381,7 +381,7 @@ def oem_validate_profile(profile):
         return None, "Passwords are never stored in a profile — enter the account password at build time only."
     p["name"] = str(p["name"]).strip()[:80] or "My OEM build"
     for k in ("edition", "language", "locale", "timezone", "keyboard", "computer_name",
-              "user_name", "oem_manufacturer", "oem_model", "oem_support_url",
+              "user_name", "oem_manufacturer", "oem_model", "oem_support_url", "oem_support_email",
               "oem_support_phone", "product_key"):
         p[k] = str(p[k] or "").strip()[:200]
     if p["computer_name"] and not re.fullmatch(r"[A-Za-z0-9-]{1,15}", p["computer_name"]):
@@ -941,7 +941,15 @@ def oem_build_action(form):
                         shutil.copy2(sp, d)
             _copy_image("background", "sources/$OEM$/$$/Web/Wallpaper/KirraOEM/background.jpg")
             _copy_image("lockscreen", "sources/$OEM$/$$/Web/Screen/KirraOEM-lockscreen.jpg")
-            _copy_image("oem_logo", "sources/$OEM$/$$/System32/oem-logo.bmp")
+            if p["oem_logo"]:
+                sp=oem_safe_path(p["oem_logo"])
+                if sp and sp.is_file():
+                    d=src/"sources/$OEM$/$$/System32"; d.mkdir(parents=True,exist_ok=True)
+                    try:
+                        import preinstall_images as _pi
+                        (d/"oem-logo.bmp").write_bytes(_pi.process_oem_logo(sp.read_bytes(),sp.name)["bmp"])
+                    except Exception:
+                        shutil.copy2(sp,d/"oem-logo.bmp")
             if p["driver_model"]:
                 lib = _oem_dir("drivers") / p["driver_model"]
                 versions = sorted((d for d in lib.iterdir() if d.is_dir()), reverse=True) if lib.exists() else []

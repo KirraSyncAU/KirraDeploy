@@ -9,7 +9,7 @@ if command -v apt-get >/dev/null 2>&1; then
     echo "WARNING: some OEM tools could not be installed - OEM Builder tool cards show what is missing."
 fi
 mkdir -p /opt/kirradeploy/assets /srv/kirra-apps/kirradeploy
-cp app.py oem.py preinstall.py debloat.py customize.py kirra_sources.py VERSION README.md LICENSE /opt/kirradeploy/
+cp app.py oem.py preinstall.py debloat.py customize.py kirra_sources.py postinstall.py preinstall_images.py preinstall_essential8.py preinstall_kirrasecure.py preinstall_kirraapps.py preinstall_drivers.py account_recovery.py VERSION README.md LICENSE /opt/kirradeploy/
 cp assets/icon.png /opt/kirradeploy/assets/
 cat > /etc/systemd/system/kirradeploy.service <<'UNIT'
 [Unit]

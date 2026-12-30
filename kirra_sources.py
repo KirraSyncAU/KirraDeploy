@@ -18,7 +18,7 @@ MIT. KirraSyncAU@gmail.com
 import hashlib, os, re, shutil, subprocess
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.9"
 
 
 def fmt_bytes(n):
@@ -36,6 +36,8 @@ def app_dir():
 
 def is_portable():
     return (os.environ.get("KIRRADEPLOY_PORTABLE") == "1"
+            or os.environ.get("KIRRA_PORTABLE") == "1"
+            or "--portable" in __import__("sys").argv
             or (app_dir() / "portable.flag").exists())
 
 

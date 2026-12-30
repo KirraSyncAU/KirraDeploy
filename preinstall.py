@@ -16,6 +16,53 @@ try:
     import kirra_sources as _src
 except Exception:  # pragma: no cover - modules ship together
     _debloat = _customize = _src = None
+try:
+    import preinstall_essential8 as _e8
+    import preinstall_kirrasecure as _ks
+    import preinstall_kirraapps as _kapp
+    import preinstall_drivers as _pdrv
+except Exception:  # pragma: no cover
+    _e8 = _ks = _kapp = _pdrv = None
+
+# Parity with KirraRescue Pre-Install/Post-Install (Rasel 31 Dec 2026):
+# same section names/order in Rescue, Deploy and OEM Builder.
+PARITY_SECTIONS = ["Pre-Install Checklist","Computer name","Debloat","Privacy/AI",
+ "Optimize","Customize Theme/Taskbar/Wallpaper","Wallpaper/Lock/Logon",
+ "Region/Locale","Accounts/OOBE","Intune hash","Apps/WinGet","Drivers",
+ "Branding","Essential Eight","KirraSecure Firewall","Windows ISO Browse",
+ "Export destination","Create custom ISO","Summary","Post-Install"]
+
+def _sel_list(sel):
+    if isinstance(sel, dict):
+        return sel.get("selected") or sel.get("items") or []
+    return sel
+def resolve_debloat(sel=None):
+    if isinstance(sel, dict) and sel.get("enabled") is False:
+        return {"enabled": False, "selected": [], "summary": "Debloat: off"}
+    clean = _debloat.validate(_sel_list(sel))[0] if _debloat else list(_sel_list(sel) or [])
+    clean = clean or []
+    return {"enabled": bool(clean), "selected": clean,
+            "summary": f"Debloat: {len(clean)} item(s) ticked"}
+def resolve_customize(sel=None):
+    if isinstance(sel, dict) and sel.get("enabled") is False:
+        return {"enabled": False, "selected": [], "summary": "Customise: off"}
+    clean = _customize.validate(_sel_list(sel))[0] if _customize else list(_sel_list(sel) or [])
+    clean = clean or []
+    return {"enabled": bool(clean), "selected": clean,
+            "summary": f"Customise: {len(clean)} item(s) ticked"}
+def debloat_script_lines(sel=None):
+    return _debloat.first_boot_lines(resolve_debloat(sel)["selected"]) if _debloat else []
+def customize_script_lines(sel=None):
+    return _customize.first_boot_lines(resolve_customize(sel)["selected"]) if _customize else []
+def _resolve_images(form=None):
+    form = form or {}
+    slots = form.get("slots") or {}
+    set_slots = [k for k,v in slots.items() if isinstance(v,dict) and v.get("set")]
+    return {"slots": slots, "same": bool(form.get("same")),
+            "screensaver": form.get("screensaver") or {},
+            "usericon": form.get("usericon") or {},
+            "summary": "Wallpaper/lock images: " + (", ".join(set_slots) if set_slots else "none picked (browse/drag-drop in Wallpaper/Lock/Logon)")}
+
 
 # --------------------------------------------------------------- brand/agent
 BRAND_MAP = [
@@ -359,11 +406,22 @@ def build_checklist(form):
                      "must_change_first_login": bool(form.get("must_change_first_login", True)),
                      "password_guide": "Local admin: set username + temporary password HERE, before Windows installs. Sign in with it at first login; 'must change at first login' is ON by default so Windows asks for a new password then. Password is never stored in the profile, log or share — it only goes into autounattend.xml at Generate/Build time, so keep that USB/ISO private and clear the field after."},
         "drivers": {"driver_model": str(form.get("driver_model") or "")[:80]},
-        "branding": {"oem_manufacturer": str(form.get("oem_manufacturer") or "")[:80],
+        "branding": {"oem_manufacturer": str(form.get("oem_manufacturer") or "KirraSyncAU")[:80],
                      "oem_model": str(form.get("oem_model") or "")[:80],
-                     "oem_support_url": str(form.get("oem_support_url") or "")[:200]},
+                     "oem_support_url": str(form.get("oem_support_url") or "https://github.com/KirraSyncAU")[:200],
+                     "oem_support_email": str(form.get("oem_support_email") or "KirraSyncAU@gmail.com")[:120],
+                     "oem_support_phone": str(form.get("oem_support_phone") or "")[:40],
+                     "oem_logo": str(form.get("oem_logo") or "")[:300]},
         "target_disk": form.get("target_disk") or "",
+        "images": _resolve_images(form.get("images")),
+        "essential8": _e8.resolve(form.get("essential8")) if _e8 else {},
+        "kirrasecure": _ks.resolve(form.get("kirrasecure")) if _ks else {},
+        "kirraapps": _kapp.resolve_selection(form.get("kirraapps")) if _kapp else {},
     }
+    _ka = form.get("kirraapps") or {}
+    if (form.get("kirrasecure") or {}).get("enabled") is False or ("enabled" in _ka and "kirrasecure" not in (_ka.get("enabled") or [])):
+        if checklist["kirrasecure"]:
+            checklist["kirrasecure"] = {**checklist["kirrasecure"], "enabled": False}
     checklist["summary"] = [
         f"Device: {device['manufacturer'] or device['brand']} {device['model']} serial {device['serial'] or '(unknown)'}",
         f"Computer name: {name} ({fmt})",
@@ -375,7 +433,10 @@ def build_checklist(form):
         customize_sum["line"] + " — Optimize/Customize applied at first boot.",
         f"Region/Locale: {checklist['region']['language']} · {checklist['region']['timezone']}",
         ("Local admin: " + (checklist["accounts"].get("user_name") or "(none — OOBE asks)") + " — temporary password set at Generate/Build only, never stored; must change at first login: " + str(checklist["accounts"].get("must_change_first_login", True))),
-        "Then: summary → Start installation.",
+        checklist["images"]["summary"],
+        (checklist["essential8"].get("summary") or "Essential Eight: ML2 suggested"),
+        (checklist["kirrasecure"].get("summary") or "KirraSecure Firewall: optional, ticked by default"),
+        "Then: Windows ISO Browse → Export destination → Create custom ISO / Summary → Start installation.",
     ]
     return checklist
 
@@ -419,6 +480,18 @@ def first_boot_script(checklist):
         lines += _debloat.first_boot_lines(checklist.get("debloat"))
     if _customize:
         lines += _customize.first_boot_lines(checklist.get("customize"))
+    try:
+        import preinstall_images as _pimg
+        lines += _pimg.first_boot_image_lines()
+        lines += _pimg.first_boot_extra_lines((checklist.get("images") or {}).get("screensaver"))
+    except Exception:
+        lines.append("Write-Host 'preinstall_images module missing - wallpaper/lock images not applied'")
+    if _e8:
+        lines += _e8.first_boot_lines(checklist.get("essential8"))
+    if _ks:
+        lines += _ks.first_boot_lines(checklist.get("kirrasecure"))
+    if _kapp:
+        lines += _kapp.first_boot_kirra_lines(checklist.get("kirraapps"))
     lines += ["Stop-Transcript | Out-Null"]
     return "\r\n".join(lines) + "\r\n"
 
@@ -434,6 +507,10 @@ def catalogue():
             "sections": SECTIONS,
             "debloat_catalogue": _debloat.catalogue() if _debloat else {},
             "customize_catalogue": _customize.catalogue() if _customize else {},
+            "parity_sections": PARITY_SECTIONS,
+            "essential8": _e8.catalogue() if _e8 else {},
+            "kirrasecure": _ks.catalogue() if _ks else {},
+            "kirraapps": _kapp.catalogue() if _kapp and hasattr(_kapp,"catalogue") else {},
             "sources": _src.source_options() if _src else {},
             "export_options": _src.export_options() if _src else {}}
 

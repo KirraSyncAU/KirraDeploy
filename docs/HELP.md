@@ -225,3 +225,13 @@ Lockout after failures, every reset audit-logged.
 **Nothing set up + no physical access = no reset, by design — no
 backdoor, no default password.** Full guide:
 [ACCOUNT-RECOVERY.md](ACCOUNT-RECOVERY.md)
+
+
+## Pre-Install parity + Post-Install (0.5.6)
+KirraDeploy Pre-Install and OEM Builder have the same sections as KirraRescue: Debloat, Privacy/AI, Optimize, Customize, Wallpaper/Lock/Logon (browse/drag-drop, auto-sized), Region, Accounts/OOBE, Intune hash, Apps/WinGet, Drivers, Branding, Essential Eight, KirraSecure Firewall, Windows ISO Browse, Export destination, Create custom ISO, Summary. The ⭐ Post-Install tab patches/installs/uninstalls apps on an already-installed PC (portable), Intune enrol/hash, KirraWatch policy push — preview first, restore point, progress/log.
+
+## Card / list view
+
+Header **▦ View** switches every section between card view
+(default — the Deploy Customize style) and compact list view.
+Your choice is remembered on this browser.
