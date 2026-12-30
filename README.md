@@ -8,7 +8,7 @@ standalone it has its own login and agent token. Open source, no subscription.
 
 
 ## Status v0.5.0 — OEM Builder + KirraOEMBuilder Windows app + Pre-Install
-- Windows app: tray + local service (admin) + browser, EXE/MSI/portable;
+- Windows app: tray + local service (admin) + browser, EXE/MSI installed;
   same engine/profile as NAS module (JSON export/import sync)
 - 37-setting debloat/customise catalogue with risk/reversible/technical detail
 - SOP dashboard, starred submenu, floating dock, Log Viewer journal
@@ -59,3 +59,5 @@ password. Guide: [docs/ACCOUNT-RECOVERY.md](docs/ACCOUNT-RECOVERY.md)
 
 ## Pre-Install parity + Post-Install (0.5.6)
 KirraDeploy Pre-Install and OEM Builder have the same sections as KirraRescue: Debloat, Privacy/AI, Optimize, Customize, Wallpaper/Lock/Logon (browse/drag-drop, auto-sized), Region, Accounts/OOBE, Intune hash, Apps/WinGet, Drivers, Branding, Essential Eight, KirraSecure Firewall, Windows ISO Browse, Export destination, Create custom ISO, Summary. The ⭐ Post-Install tab patches/installs/uninstalls apps on an already-installed PC (portable), Intune enrol/hash, KirraWatch policy push — preview first, restore point, progress/log.
+
+- **Installed only — no portable Deploy:** KirraDeploy is installed on a PC/server/NAS because it stores images and deploys them (Image Library/PXE). Only KirraRescue is portable (EXE, Administrator, no login); build an OEM ISO in Rescue's OEM Builder tab, then add it to KirraDeploy's Image Library. Installed/NAS keeps own login + KirraNAS SSO.
